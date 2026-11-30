@@ -37,6 +37,7 @@ interface TierConfig {
   tierName: string;
   shortLabel: string;
   styleLabel: string;
+  siteName?: string;
   cardIndex: string;
   path: string;
   previewImage: string;
@@ -77,7 +78,7 @@ const LANDSCAPING_TIERS: Record<TierKey, TierConfig> = {
     styleLabel: 'Minimalistic & Formal',
     cardIndex: '02',
     path: '/demo/landscaping',
-    previewImage: '/images/projects/landscaping-minimal-video-poster.jpg',
+    previewImage: '/images/projects/landscaping-minimal-video-poster.webp',
     accent: '#5B6450',
     badgeBg: '#F4F1EA',
     badgeText: '#44503B',
@@ -135,8 +136,7 @@ const EQUESTRIAN_TIERS: Record<TierKey, TierConfig> = {
     styleLabel: 'Vibrant, Minimalist & Modern',
     cardIndex: '02',
     path: '/demo/equestrian-vibrant',
-    previewImage:
-      '/assets/aistudio/Gemini_Generated_Image_sma90vsma90vsma9_300587b3.jpg',
+    previewImage: '/images/projects/equestrian-vibrant-hero.webp',
     accent: '#0D82DF',
     badgeBg: '#EBF6FF',
     badgeText: '#0D82DF',
@@ -162,6 +162,66 @@ const EQUESTRIAN_TIERS: Record<TierKey, TierConfig> = {
       'Warm English country yard palette with interactive horse matcher',
       'Brass loosebox stall nameplates and compact lesson cards',
       'Three-step booking request wired directly to the tack room'
+    ]
+  }
+};
+
+const HOTEL_SPA_TIERS: Record<TierKey, TierConfig> = {
+  luxury: {
+    key: 'luxury',
+    id: 'hotel-weir',
+    tierName: 'Hotel & Spa',
+    shortLabel: 'Riverside Hotel',
+    styleLabel: 'The Weir House · Minimalist Hotel & Spa',
+    siteName: 'The Weir House',
+    cardIndex: '01',
+    path: '/demo/hotel-weir',
+    previewImage: '/images/hotel-demos/weir-suite-hero.webp',
+    accent: '#4C5856',
+    badgeBg: '#EDF0EE',
+    badgeText: '#3A4442',
+    features: [
+      'Clean, spaced-out riverside hotel & spa with vertical side titles and offset stone frames',
+      'Smooth scroll-linked photo animations, slide-out slate drawer & zero clutter',
+      'Complete Stay, Eat & Drink, Thermal Spa, Explore & interactive booking desk'
+    ]
+  },
+  minimalistic: {
+    key: 'minimalistic',
+    id: 'hotel-cloister',
+    tierName: 'Architectural',
+    shortLabel: 'Colonnade Retreat',
+    styleLabel: 'The Cloister · Architectural Retreat',
+    siteName: 'The Cloister',
+    cardIndex: '02',
+    path: '/demo/hotel-cloister',
+    previewImage: '/images/hotel-demos/cloister-courtyard-hero.webp',
+    accent: '#8C7557',
+    badgeBg: '#F4EFE6',
+    badgeText: '#4F4232',
+    features: [
+      'Warm Bath limestone & honed travertine colonnade aesthetic with serene pacing',
+      'Interactive residence switcher, four-stage thermal circuit & vaulted tasting menu',
+      'Dedicated Suites, Thermal Baths, Dining & private reservation modal'
+    ]
+  },
+  traditional: {
+    key: 'traditional',
+    id: 'spa',
+    tierName: 'Spa & Resort',
+    shortLabel: 'Spa & Resort',
+    styleLabel: 'Verdant Relax Park · Luxury Spa & Resort',
+    siteName: 'Verdant Relax Park',
+    cardIndex: '03',
+    path: '/demo/spa',
+    previewImage: '/images/projects/spa-preview.webp',
+    accent: '#10B981',
+    badgeBg: '#ECFDF5',
+    badgeText: '#047857',
+    features: [
+      'Refined visual pacing that mirrors the calm of the woodland resort',
+      'Full suites, hydrotherapy treatments, dining, activities & transfer concierge',
+      'Direct reservation path woven seamlessly into every page'
     ]
   }
 };
@@ -229,16 +289,16 @@ const projects: Project[] = [
   },
   {
     id: 'spa',
-    wordmark: 'Verdant Relax Park',
-    industry: 'Luxury Spa & Resort',
-    headline: ['Mineral baths,', 'quiet pines.'],
-    path: '/demo/spa',
-    heroImage: '/images/projects/spa-preview.webp',
-    accent: '#10B981',
+    wordmark: 'The Weir House & Spa Collection',
+    industry: 'Luxury Hotel & Spa · 3 Demos',
+    headline: ['Quiet stone,', 'warm mineral water.'],
+    path: '/demo/hotel-weir',
+    heroImage: '/images/hotel-demos/weir-suite-hero.webp',
+    accent: '#4C5856',
     features: [
-      'Refined visual pacing that mirrors the calm of the resort',
-      'Intuitive browsing that keeps guests engaged longer',
-      'Direct reservation path woven seamlessly into every page'
+      'Three distinct hospitality websites: Minimalist Riverside Hotel, Architectural Retreat & Woodland Spa',
+      'Scroll-linked offset photo animations, vertical side titles & ultra-clean luxury pacing',
+      'Direct suite, thermal spa, dining & gift voucher reservations woven throughout'
     ]
   },
   {
@@ -257,28 +317,28 @@ const projects: Project[] = [
   }
 ];
 
-// Pull the five preview photos into the browser cache ahead of time, so they
-// are already local by the time anyone opens the Projects page.
+// Pull all project and tier preview photos into memory immediately so
+// ProjectsGallery and every 3-demo collection view paint with zero blank frames.
 const predecodedProjectImages: HTMLImageElement[] = [];
 if (typeof window !== 'undefined') {
-  const warmPreviews = () => {
-    projects.forEach((p) => {
-      if (warmedImages.has(p.heroImage)) return;
-      warmedImages.add(p.heroImage);
-      const img = new Image();
-      img.decoding = 'async';
-      (img as any).fetchPriority = 'low';
-      img.src = p.heroImage;
-      predecodedProjectImages.push(img);
-    });
-  };
-  const whenIdle = () => {
-    const idle = (window as any).requestIdleCallback;
-    if (typeof idle === 'function') idle(warmPreviews, { timeout: 4000 });
-    else window.setTimeout(warmPreviews, 1500);
-  };
-  if (document.readyState === 'complete') whenIdle();
-  else window.addEventListener('load', whenIdle, { once: true });
+  const allPreviewUrls = Array.from(
+    new Set([
+      ...projects.map((p) => p.heroImage),
+      ...Object.values(LANDSCAPING_TIERS).map((t) => t.previewImage),
+      ...Object.values(EQUESTRIAN_TIERS).map((t) => t.previewImage),
+      ...Object.values(HOTEL_SPA_TIERS).map((t) => t.previewImage),
+    ])
+  );
+  allPreviewUrls.forEach((src) => {
+    if (warmedImages.has(src)) return;
+    warmedImages.add(src);
+    const img = new Image();
+    img.decoding = 'sync';
+    (img as any).fetchPriority = 'high';
+    img.src = src;
+    img.decode?.().catch(() => {});
+    predecodedProjectImages.push(img);
+  });
 }
 
 // A browser window holding the demo's own first screen.
@@ -307,7 +367,7 @@ const PreviewWindow: React.FC<{ project: Project; priority?: boolean }> = ({ pro
         height="1000"
         loading="eager"
         fetchPriority="high"
-        decoding="async"
+        decoding="sync"
         className="preview-shot absolute inset-0 w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover/card:scale-[1.05]"
       />
     </div>
@@ -339,7 +399,7 @@ const TierHeroScreen: React.FC<{
         alt={`${wordmark} ${tierKey} tier preview`}
         loading="eager"
         fetchPriority="high"
-        decoding="async"
+        decoding="sync"
         className="preview-shot absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover/card:scale-[1.03]"
       />
     </div>
@@ -454,7 +514,7 @@ const TierSpreadPreview: React.FC<{
                         style={{ backgroundColor: tier.accent }}
                       />
                       <span className="font-syne text-xs sm:text-sm font-black uppercase tracking-tight truncate">
-                        {wordmark}
+                        {tier.siteName || wordmark}
                       </span>
                       <span className="text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-[0.16em] truncate text-slate-500">
                         · 3 Demos
@@ -481,16 +541,27 @@ const TierSpreadPreview: React.FC<{
  * showing ONLY Aesthetic of the site, Title, the 3 points about it, and a clickable CTA for each of the 3 sites).
  */
 const MultiDemoPreviewPage: React.FC<{
-  projectKey: 'landscaping' | 'equestrian';
+  projectKey: 'landscaping' | 'equestrian' | 'spa';
   onBack: () => void;
 }> = ({ projectKey, onBack }) => {
   const navigate = useNavigate();
   const isEquestrian = projectKey === 'equestrian';
-  const wordmark = isEquestrian ? 'Bramble & Bay' : 'Oak & Ash';
-  const categoryLabel = isEquestrian
+  const isSpa = projectKey === 'spa';
+  const wordmark = isSpa
+    ? 'Hotel & Spa'
+    : isEquestrian
+    ? 'Bramble & Bay'
+    : 'Oak & Ash';
+  const categoryLabel = isSpa
+    ? 'Luxury Hotel & Spa · 3 Website Editions'
+    : isEquestrian
     ? 'Riding Academy · 3 Website Editions'
     : 'Garden Design & Build · 3 Website Editions';
-  const tiersMap = isEquestrian ? EQUESTRIAN_TIERS : LANDSCAPING_TIERS;
+  const tiersMap = isSpa
+    ? HOTEL_SPA_TIERS
+    : isEquestrian
+    ? EQUESTRIAN_TIERS
+    : LANDSCAPING_TIERS;
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as any });
@@ -500,7 +571,7 @@ const MultiDemoPreviewPage: React.FC<{
   }, [projectKey, tiersMap]);
 
   const handleLaunchTier = (tier: TierConfig) => {
-    if (!isEquestrian && tier.key === 'luxury' && typeof window !== 'undefined') {
+    if (projectKey === 'landscaping' && tier.key === 'luxury' && typeof window !== 'undefined') {
       (window as any).__oakAshLuxuryInternalNav = false;
     }
     warmDemo(tier.id, tier.previewImage);
@@ -633,7 +704,7 @@ const MultiDemoPreviewPage: React.FC<{
 const ProjectRow: React.FC<{
   project: Project;
   index: number;
-  onOpenDemosPage: (projectKey: 'landscaping' | 'equestrian') => void;
+  onOpenDemosPage: (projectKey: 'landscaping' | 'equestrian' | 'spa') => void;
 }> = ({ project, index, onOpenDemosPage }) => {
   const rowRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -641,9 +712,19 @@ const ProjectRow: React.FC<{
 
   const isLandscaping = project.id === 'landscaping';
   const isEquestrian = project.id === 'equestrian';
-  const hasTiers = isLandscaping || isEquestrian;
-  const tiersMap = isEquestrian ? EQUESTRIAN_TIERS : LANDSCAPING_TIERS;
-  const defaultFrontTier: TierKey = isEquestrian ? 'luxury' : 'minimalistic';
+  const isSpa = project.id === 'spa';
+  const hasTiers = isLandscaping || isEquestrian || isSpa;
+  const tiersMap = isSpa
+    ? HOTEL_SPA_TIERS
+    : isEquestrian
+    ? EQUESTRIAN_TIERS
+    : LANDSCAPING_TIERS;
+  const collectionKey: 'landscaping' | 'equestrian' | 'spa' = isSpa
+    ? 'spa'
+    : isEquestrian
+    ? 'equestrian'
+    : 'landscaping';
+  const defaultFrontTier: TierKey = isLandscaping ? 'minimalistic' : 'luxury';
 
   const isEven = index % 2 === 0;
 
@@ -757,9 +838,7 @@ const ProjectRow: React.FC<{
             tiersMap={tiersMap}
             heroImage={project.heroImage}
             activeTier={defaultFrontTier}
-            onOpenDemosPage={() =>
-              onOpenDemosPage(isEquestrian ? 'equestrian' : 'landscaping')
-            }
+            onOpenDemosPage={() => onOpenDemosPage(collectionKey)}
           />
         ) : (
           <PreviewWindow project={project} priority />
@@ -800,9 +879,7 @@ const ProjectRow: React.FC<{
         {hasTiers ? (
           <button
             type="button"
-            onClick={() =>
-              onOpenDemosPage(isEquestrian ? 'equestrian' : 'landscaping')
-            }
+            onClick={() => onOpenDemosPage(collectionKey)}
             onMouseEnter={() => {
               TIER_ORDER.forEach((k) =>
                 warmDemo(tiersMap[k].id, tiersMap[k].previewImage)
@@ -842,15 +919,15 @@ const ProjectsGallery: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Read `?demos=landscaping` or `?demos=equestrian` so browser back/forward works seamlessly
-  const selectedCollection = React.useMemo<'landscaping' | 'equestrian' | null>(() => {
+  // Read `?demos=landscaping`, `?demos=equestrian`, or `?demos=spa` so browser back/forward works seamlessly
+  const selectedCollection = React.useMemo<'landscaping' | 'equestrian' | 'spa' | null>(() => {
     const params = new URLSearchParams(location.search || '');
     const d = params.get('demos');
-    if (d === 'landscaping' || d === 'equestrian') return d;
+    if (d === 'landscaping' || d === 'equestrian' || d === 'spa') return d;
     return null;
   }, [location.search]);
 
-  const handleOpenDemosPage = (projectKey: 'landscaping' | 'equestrian') => {
+  const handleOpenDemosPage = (projectKey: 'landscaping' | 'equestrian' | 'spa') => {
     navigate(`/projects?demos=${projectKey}`);
   };
 
@@ -859,11 +936,19 @@ const ProjectsGallery: React.FC = () => {
   };
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const resetTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as any });
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    resetTop();
+    const raf = requestAnimationFrame(resetTop);
     if (typeof window !== 'undefined') {
       (window as any).__oakAshLuxuryInternalNav = false;
     }
-  }, [selectedCollection]);
+    return () => cancelAnimationFrame(raf);
+  }, [selectedCollection, location.key]);
 
   // Once the gallery itself is settled, pull every demo's route chunk down in
   // the background. By the time anyone picks one, the code is already here.

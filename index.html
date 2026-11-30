@@ -577,12 +577,32 @@
           document.head.appendChild(v);
           return;
         }
+        if (p.indexOf('/demo/hotel-weir') !== -1) {
+          var pWeir = document.createElement('link');
+          pWeir.rel = 'preload';
+          pWeir.as = 'image';
+          pWeir.type = 'image/webp';
+          pWeir.href = '/images/hotel-demos/weir-suite-hero.webp';
+          pWeir.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(pWeir);
+          return;
+        }
+        if (p.indexOf('/demo/hotel-cloister') !== -1) {
+          var pCloister = document.createElement('link');
+          pCloister.rel = 'preload';
+          pCloister.as = 'image';
+          pCloister.type = 'image/webp';
+          pCloister.href = '/images/hotel-demos/cloister-courtyard-hero.webp';
+          pCloister.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(pCloister);
+          return;
+        }
         if (p.indexOf('/demo/equestrian-vibrant') !== -1) {
           var pVib = document.createElement('link');
           pVib.rel = 'preload';
           pVib.as = 'image';
-          pVib.type = 'image/jpeg';
-          pVib.href = '/assets/aistudio/Gemini_Generated_Image_sma90vsma90vsma9_300587b3.jpg';
+          pVib.type = 'image/webp';
+          pVib.href = '/images/projects/equestrian-vibrant-hero.webp';
           pVib.setAttribute('fetchpriority', 'high');
           document.head.appendChild(pVib);
           return;
@@ -623,16 +643,31 @@
           l.setAttribute('fetchpriority', 'high');
           document.head.appendChild(l);
         };
+        var addHref = function (href, priority) {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = 'image';
+          l.type = 'image/webp';
+          l.href = href;
+          if (priority) l.setAttribute('fetchpriority', priority);
+          document.head.appendChild(l);
+        };
         add('/images/hero-bg-1280.webp 1280w, /images/hero-bg-1920.webp 1920w, /images/hero-bg-2560.webp 2560w, /images/hero-bg-3840.webp 3840w');
         if (gateway) add('/images/aio-panel-1100.webp 1100w, /images/aio-panel-1735.webp 1735w');
-        // Preload founder photo on studio routes so it is ready immediately below the hero
-        var l2 = document.createElement('link');
-        l2.rel = 'preload';
-        l2.as = 'image';
-        l2.type = 'image/webp';
-        l2.href = '/assets/aistudio/image_c05e976f.webp';
-        l2.setAttribute('fetchpriority', 'high');
-        document.head.appendChild(l2);
+        // Preload founder photo and all 6 OurWorkCarousel WebP cards immediately so every visible image paints at 0ms
+        addHref('/assets/aistudio/image_c05e976f.webp', 'high');
+        if (studio) {
+          [
+            '/images/projects/equestrian-luxury-frame.webp',
+            '/images/projects/landscaping-preview.webp',
+            '/images/hotel-demos/weir-suite-hero.webp',
+            '/images/projects/physio-preview.webp',
+            '/images/projects/equestrian-vibrant-hero.webp',
+            '/images/projects/cafe-hero.webp'
+          ].forEach(function (url) {
+            addHref(url, 'high');
+          });
+        }
       })();
     </script>
     <!-- Fonts load without blocking first paint. Every font uses display=swap

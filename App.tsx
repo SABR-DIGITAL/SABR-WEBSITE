@@ -6,7 +6,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUp } from 'lucide-react';
 import IntroPortal from './components/IntroPortal';
-import { arrivedFromWithinSite } from './components/introSkip';
 import Navbar from './components/Navbar';
 import ExitPreviewButton from './components/ExitPreviewButton';
 
@@ -121,6 +120,37 @@ const SpaTransfers = lazy(() => import('./components/demos/spa/SpaTransfers'));
 const SpaContact = lazy(() => import('./components/demos/spa/SpaContact'));
 const SpaBooking = lazy(() => import('./components/demos/spa/SpaBooking'));
 
+const WeirHome = lazy(() => import('./components/demos/hotel-weir/WeirHotelSite'));
+const WeirStay = lazy(() =>
+  import('./components/demos/hotel-weir/WeirHotelSite').then((m) => ({ default: m.WeirStay }))
+);
+const WeirDining = lazy(() =>
+  import('./components/demos/hotel-weir/WeirHotelSite').then((m) => ({ default: m.WeirDining }))
+);
+const WeirSpa = lazy(() =>
+  import('./components/demos/hotel-weir/WeirHotelSite').then((m) => ({ default: m.WeirSpa }))
+);
+const WeirExplore = lazy(() =>
+  import('./components/demos/hotel-weir/WeirHotelSite').then((m) => ({ default: m.WeirExplore }))
+);
+
+const CloisterHome = lazy(() => import('./components/demos/hotel-cloister/CloisterHotelSite'));
+const CloisterSuites = lazy(() =>
+  import('./components/demos/hotel-cloister/CloisterHotelSite').then((m) => ({
+    default: m.CloisterSuites,
+  }))
+);
+const CloisterSpa = lazy(() =>
+  import('./components/demos/hotel-cloister/CloisterHotelSite').then((m) => ({
+    default: m.CloisterSpa,
+  }))
+);
+const CloisterDining = lazy(() =>
+  import('./components/demos/hotel-cloister/CloisterHotelSite').then((m) => ({
+    default: m.CloisterDining,
+  }))
+);
+
 gsap.registerPlugin(ScrollTrigger);
 
 export type Page = 'home' | 'work' | 'about' | 'process' | 'why-us' | 'faq' | 'referrals' | 'contact';
@@ -163,24 +193,58 @@ const LegacyHashRedirect = () => {
   return null;
 };
 
+const forceScrollTop = () => {
+  if (typeof window === 'undefined') return;
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as any });
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+};
+
 const ScrollToTop = () => {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
+  const prevPathRef = useRef(pathname);
+
   useLayoutEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    if (hash === '#about') {
-      setTimeout(() => {
+
+    const exitedDemo =
+      prevPathRef.current.startsWith('/demo') && !pathname.startsWith('/demo');
+    prevPathRef.current = pathname;
+
+    if (hash === '#about' && !exitedDemo) {
+      const t = window.setTimeout(() => {
         const el = document.getElementById('about');
         if (el) {
           el.scrollIntoView({ behavior: 'smooth' });
-          return;
         }
       }, 150);
-      return;
+      return () => window.clearTimeout(t);
     }
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as any });
-  }, [pathname, hash, key]);
+
+    forceScrollTop();
+    const raf1 = requestAnimationFrame(() => {
+      forceScrollTop();
+      requestAnimationFrame(forceScrollTop);
+    });
+
+    if (exitedDemo) {
+      const t1 = window.setTimeout(forceScrollTop, 50);
+      const t2 = window.setTimeout(forceScrollTop, 140);
+      return () => {
+        cancelAnimationFrame(raf1);
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
+    }
+
+    return () => cancelAnimationFrame(raf1);
+  }, [pathname, search, hash, key]);
+
   return null;
 };
 
@@ -318,10 +382,9 @@ const useSeoMeta = (page: Page, pathname: string) => {
 };
 
 const MainApp: React.FC = () => {
-  const [showIntro, setShowIntro] = useState(
-    () => !window.location.pathname.includes('/demo') && !arrivedFromWithinSite('web-design')
-  );
-  const [isRevealed, setIsRevealed] = useState(() => !window.location.pathname.includes('/demo') && arrivedFromWithinSite('web-design'));
+  // Instant 0ms first paint — never block the homepage hero behind a splash curtain
+  const [showIntro, setShowIntro] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -332,17 +395,22 @@ const MainApp: React.FC = () => {
   useSeoMeta(currentPage, location.pathname);
 
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as any });
+    if (location.hash !== '#about') {
+      forceScrollTop();
+    }
 
     // Only refresh ScrollTrigger on desktop or routes that use ScrollTrigger on mobile
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
       const timer = setTimeout(() => {
         ScrollTrigger.refresh();
+        if (location.hash !== '#about' && window.scrollY < 40) {
+          forceScrollTop();
+        }
       }, 100);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [location.pathname, location.key]);
+  }, [location.pathname, location.search, location.hash, location.key]);
 
   useEffect(() => {
     if (!showIntro && !isDemo) {
@@ -363,17 +431,7 @@ const MainApp: React.FC = () => {
   useEffect(() => {
     if (!contentRef.current) return;
     if (!hasNavigated.current) return;
-
-    if (isDemo) {
-      gsap.set(contentRef.current, { clearProps: 'all' });
-      return;
-    }
-
-    gsap.fromTo(
-      contentRef.current,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out', force3D: true, clearProps: 'transform' }
-    );
+    gsap.set(contentRef.current, { clearProps: 'all' });
   }, [location.pathname, isDemo]);
 
   const navigateTo = (page: Page) => {
@@ -480,6 +538,15 @@ const MainApp: React.FC = () => {
                 <Route path="/demo/physio/team" element={<PhysioTeam />} />
                 <Route path="/demo/physio/faq" element={<PhysioFAQ />} />
                 <Route path="/demo/physio/contact" element={<PhysioContact />} />
+                <Route path="/demo/hotel-weir" element={<WeirHome />} />
+                <Route path="/demo/hotel-weir/stay" element={<WeirStay />} />
+                <Route path="/demo/hotel-weir/dining" element={<WeirDining />} />
+                <Route path="/demo/hotel-weir/spa" element={<WeirSpa />} />
+                <Route path="/demo/hotel-weir/explore" element={<WeirExplore />} />
+                <Route path="/demo/hotel-cloister" element={<CloisterHome />} />
+                <Route path="/demo/hotel-cloister/suites" element={<CloisterSuites />} />
+                <Route path="/demo/hotel-cloister/spa" element={<CloisterSpa />} />
+                <Route path="/demo/hotel-cloister/dining" element={<CloisterDining />} />
                 <Route path="/demo/spa" element={<SpaHome />} />
                 <Route path="/demo/spa/suites" element={<SpaSuites />} />
                 <Route path="/demo/spa/treatments" element={<SpaTreatments />} />
