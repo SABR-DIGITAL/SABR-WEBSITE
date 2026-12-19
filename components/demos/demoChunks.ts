@@ -11,11 +11,13 @@ export type DemoId =
   | 'equestrian-vibrant'
   | 'equestrian-luxury'
   | 'physio'
+  | 'hotel-weir'
+  | 'hotel-cloister'
   | 'spa'
   | 'cafe';
 
 const VIBRANT_HERO_IMAGE_URL =
-  '/assets/aistudio/Gemini_Generated_Image_sma90vsma90vsma9_300587b3.jpg';
+  '/images/projects/equestrian-vibrant-hero.webp';
 
 export const demoChunks: Record<DemoId, () => Promise<unknown>> = {
   landscaping: () => import('./landscaping/Home'),
@@ -25,6 +27,8 @@ export const demoChunks: Record<DemoId, () => Promise<unknown>> = {
   'equestrian-vibrant': () => import('./equestrian-vibrant/EquestrianVibrantSite'),
   'equestrian-luxury': () => import('./equestrian-luxury/EquestrianLuxuryHome'),
   physio: () => import('./physio/PhysioHome'),
+  'hotel-weir': () => import('./hotel-weir/WeirHotelSite'),
+  'hotel-cloister': () => import('./hotel-cloister/CloisterHotelSite'),
   spa: () => import('./spa/SpaHome'),
   cafe: () => import('./cafe/CafeHome')
 };
@@ -99,14 +103,25 @@ export const warmDemoChunk = (id: DemoId) => {
   if (id === 'landscaping') {
     warmVideoAsset(
       '/images/projects/landscaping-minimal-hero-4k.mp4',
-      '/images/projects/landscaping-minimal-video-poster.jpg'
+      '/images/projects/landscaping-minimal-video-poster.webp'
     );
   } else if (id === 'landscaping-luxury') {
     warmImageAsset('/images/projects/landscaping-preview.webp');
   } else if (id === 'equestrian-luxury') {
+    warmImageAsset('/images/projects/equestrian-luxury-frame.webp');
     warmVideoAsset('/assets/aistudio/gemini_generated_video_7de186c5_667a4438.mp4');
   } else if (id === 'equestrian-vibrant') {
     warmImageAsset(VIBRANT_HERO_IMAGE_URL);
+  } else if (id === 'hotel-weir') {
+    warmImageAsset('/images/hotel-demos/weir-suite-hero.webp');
+  } else if (id === 'hotel-cloister') {
+    warmImageAsset('/images/hotel-demos/cloister-courtyard-hero.webp');
+  } else if (id === 'physio') {
+    warmImageAsset('/images/projects/physio-preview.webp');
+  } else if (id === 'spa') {
+    warmImageAsset('/images/projects/spa-preview.webp');
+  } else if (id === 'cafe') {
+    warmImageAsset('/images/projects/cafe-hero.webp');
   }
 
   if (warmed.has(id)) return;
@@ -114,21 +129,31 @@ export const warmDemoChunk = (id: DemoId) => {
   demoChunks[id]().catch(() => warmed.delete(id));
 };
 
-// Proactively start buffering key demo hero videos and posters shortly after initial page load
-// so clicking into any video demo starts playback on frame 0 with zero latency.
+// Proactively start decoding all key demo & carousel WebP photos immediately
+// so clicking into any demo or scrolling to the showcase has zero image pop-in.
 if (typeof window !== 'undefined') {
   const prewarmKeyDemos = () => {
-    warmImageAsset('/images/projects/landscaping-preview.webp');
-    warmImageAsset(VIBRANT_HERO_IMAGE_URL);
+    [
+      '/images/projects/equestrian-luxury-frame.webp',
+      '/images/projects/landscaping-preview.webp',
+      '/images/hotel-demos/weir-suite-hero.webp',
+      '/images/hotel-demos/cloister-courtyard-hero.webp',
+      '/images/projects/physio-preview.webp',
+      '/images/projects/spa-preview.webp',
+      '/images/projects/cafe-hero.webp',
+      VIBRANT_HERO_IMAGE_URL,
+      '/images/projects/landscaping-minimal-video-poster.webp',
+    ].forEach(warmImageAsset);
+
     warmVideoAsset(
       '/images/projects/landscaping-minimal-hero-4k.mp4',
-      '/images/projects/landscaping-minimal-video-poster.jpg'
+      '/images/projects/landscaping-minimal-video-poster.webp'
     );
   };
   if (document.readyState === 'complete') {
-    window.setTimeout(prewarmKeyDemos, 150);
+    prewarmKeyDemos();
   } else {
-    window.addEventListener('load', () => window.setTimeout(prewarmKeyDemos, 150), { once: true });
+    window.addEventListener('DOMContentLoaded', prewarmKeyDemos, { once: true });
   }
 }
 

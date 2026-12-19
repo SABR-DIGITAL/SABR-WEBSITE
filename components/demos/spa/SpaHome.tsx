@@ -140,13 +140,8 @@ const SpaHome: React.FC = () => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedBookingSuiteId, setSelectedBookingSuiteId] = useState<string>(SPA_DATA.suites[0].id);
 
-  // Intro reveal state - persistent across internal page navigation
-  const [introFinished, setIntroFinished] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('verdant_intro_seen') === 'true';
-    }
-    return false;
-  });
+  // Paint immediately with zero blocking splash delay
+  const [introFinished, setIntroFinished] = useState<boolean>(true);
 
   const handleIntroComplete = () => {
     setIntroFinished(true);
@@ -315,9 +310,9 @@ const SpaHome: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="relative overflow-hidden aspect-[16/10] bg-[#0C100E] group">
               <img
-                src="/src/assets/images/verdant_pine_cottage_1793919178058.webp"
+                src="/images/demos/verdant_pine_cottage_1793919178058.webp"
                 alt="Timber and Glass Forest Architecture"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
               />

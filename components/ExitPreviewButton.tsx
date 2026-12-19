@@ -17,6 +17,12 @@ const ExitPreviewButton: React.FC = () => {
     exitTarget = '/projects?demos=landscaping';
   } else if (pathname.startsWith('/demo/equestrian')) {
     exitTarget = '/projects?demos=equestrian';
+  } else if (
+    pathname.startsWith('/demo/hotel-weir') ||
+    pathname.startsWith('/demo/hotel-cloister') ||
+    pathname.startsWith('/demo/spa')
+  ) {
+    exitTarget = '/projects?demos=spa';
   }
 
   return createPortal(

@@ -58,24 +58,24 @@ const AboutFounderSection: React.FC<AboutFounderSectionProps> = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
-    const canAnimate =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches;
-    if (!canAnimate) return;
+    const isDesktop =
+      typeof window !== 'undefined' && window.innerWidth >= 1024;
+    const offset = isDesktop ? 76 : 38;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
         imgCol,
-        { x: -10, opacity: 0.82 },
+        { x: -offset, opacity: 0 },
         {
           x: 0,
           opacity: 1,
-          duration: 0.32,
-          ease: 'power2.out',
-          clearProps: 'all',
+          duration: 0.95,
+          ease: 'power3.out',
+          force3D: true,
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: section,
-            start: 'top 85%',
+            start: 'top 80%',
             once: true
           }
         }
@@ -83,16 +83,18 @@ const AboutFounderSection: React.FC<AboutFounderSectionProps> = ({
 
       gsap.fromTo(
         txtCol,
-        { x: 10, opacity: 0.82 },
+        { x: offset, opacity: 0 },
         {
           x: 0,
           opacity: 1,
-          duration: 0.32,
-          ease: 'power2.out',
-          clearProps: 'all',
+          duration: 0.95,
+          delay: 0.08,
+          ease: 'power3.out',
+          force3D: true,
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: section,
-            start: 'top 85%',
+            start: 'top 80%',
             once: true
           }
         }

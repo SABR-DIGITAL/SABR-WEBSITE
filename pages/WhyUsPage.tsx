@@ -13,137 +13,6 @@ interface WhyUsPageProps {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. IMPACT NUMBERS WITH SMOOTH COUNT-UP                                     */
-/* -------------------------------------------------------------------------- */
-interface StatConfig {
-  prefix?: string;
-  target: number;
-  decimals: number;
-  suffix: string;
-  label: string;
-  detail: string;
-}
-
-const KEY_STATS: StatConfig[] = [
-  {
-    target: 0.05,
-    decimals: 2,
-    suffix: 's',
-    label: 'First Impression',
-    detail: 'How fast a visitor judges your standards once the page opens.',
-  },
-  {
-    target: 75,
-    decimals: 0,
-    suffix: '%',
-    label: 'Design Credibility',
-    detail: 'Judge a business’s trustworthiness purely from its website.',
-  },
-  {
-    prefix: '< ',
-    target: 1,
-    decimals: 0,
-    suffix: 's',
-    label: 'Custom Load Speed',
-    detail: 'Target load time on our hand-coded builds across mobile 4G.',
-  },
-  {
-    prefix: '≤ ',
-    target: 10,
-    decimals: 0,
-    suffix: ' Days',
-    label: 'Chat To Live',
-    detail: 'One fixed written quote, zero middlemen, 100% ownership.',
-  },
-];
-
-const CountUpStat: React.FC<{ stat: StatConfig; index: number }> = ({ stat, index }) => {
-  const [current, setCurrent] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const startedRef = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const reduceMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduceMotion) {
-      setCurrent(stat.target);
-      return;
-    }
-
-    let rafId = 0;
-    const startCount = () => {
-      if (startedRef.current) return;
-      startedRef.current = true;
-      const duration = 1050;
-      const delay = index * 75;
-      const startTime = performance.now() + delay;
-
-      const tick = (now: number) => {
-        if (now < startTime) {
-          rafId = requestAnimationFrame(tick);
-          return;
-        }
-        const progress = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setCurrent(stat.target * eased);
-        if (progress < 1) {
-          rafId = requestAnimationFrame(tick);
-        } else {
-          setCurrent(stat.target);
-        }
-      };
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          startCount();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(rafId);
-    };
-  }, [stat.target, index]);
-
-  const formattedNumber =
-    stat.decimals > 0
-      ? current.toFixed(stat.decimals)
-      : stat.target === 1 && current < 0.95
-      ? current.toFixed(1)
-      : String(Math.round(current));
-
-  return (
-    <div
-      ref={ref}
-      className="group pt-5 border-t border-slate-200 hover:border-emerald-600 transition-colors duration-300"
-    >
-      <span className="block font-syne text-3xl sm:text-4xl font-black tracking-tighter text-slate-950 tabular-nums mb-1.5 group-hover:text-emerald-700 transition-colors">
-        {stat.prefix || ''}
-        {formattedNumber}
-        {stat.suffix}
-      </span>
-      <span className="block text-[9.5px] font-black uppercase tracking-[0.3em] text-emerald-700 mb-1.5">
-        {stat.label}
-      </span>
-      <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed">{stat.detail}</p>
-    </div>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
 /* 2. MINIMALIST INTERACTIVE 4-PILLAR SPREAD (ZERO BOX CLUTTER)               */
 /* -------------------------------------------------------------------------- */
 type PillarId = 'credibility' | 'engineering' | 'seo' | 'ai';
@@ -764,8 +633,8 @@ const WhyUsPage: React.FC<WhyUsPageProps> = ({ navigateTo }) => {
       ref={rootRef}
       className="bg-[#fdfbf7] min-h-screen text-slate-900 font-inter overflow-x-clip selection:bg-emerald-600/20"
     >
-      {/* SECTION 01: HERO + FOUR IMPACT STATISTICS (OWN FULL-SCREEN CHAPTER) */}
-      <header className="w-full bg-[#fdfbf7] min-h-[calc(100svh-4rem)] flex flex-col justify-center pt-28 md:pt-36 pb-20 md:pb-28 px-5 md:px-10 lg:px-16">
+      {/* SECTION 01: HERO */}
+      <header className="w-full bg-[#fdfbf7] pt-32 md:pt-40 pb-20 md:pb-28 px-5 md:px-10 lg:px-16">
         <div className="max-w-7xl mx-auto w-full">
           <div className="flex items-center gap-3 mb-5 md:mb-7">
             <span className="font-syne text-xs font-black text-slate-300 tabular-nums">01</span>
@@ -775,7 +644,7 @@ const WhyUsPage: React.FC<WhyUsPageProps> = ({ navigateTo }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end mb-16 md:mb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end">
             <h1 className="lg:col-span-7 font-syne text-[clamp(2.35rem,7.2vw,5rem)] font-black text-slate-950 tracking-tighter uppercase leading-[0.9]">
               BUILT TO <br />
               <span className="text-shimmer-blue italic inline-block pr-2">WIN WORK.</span>
@@ -787,12 +656,6 @@ const WhyUsPage: React.FC<WhyUsPageProps> = ({ navigateTo }) => {
                 bloated templates, no middlemen — live in up to 10 days.
               </p>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 sm:gap-x-12 gap-y-10">
-            {KEY_STATS.map((stat, idx) => (
-              <CountUpStat key={stat.label} stat={stat} index={idx} />
-            ))}
           </div>
         </div>
       </header>

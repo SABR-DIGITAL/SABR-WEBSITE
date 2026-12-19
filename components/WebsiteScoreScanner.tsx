@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   Globe, 
   ArrowRight, 
@@ -9,7 +9,11 @@ import {
 // Fix react-router-dom missing exports
 import * as RouterDOM from 'react-router-dom';
 const { Link } = RouterDOM as any;
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Page, PAGE_PATHS } from '../App';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ScoreBreakdown {
   performance: number;
@@ -60,6 +64,61 @@ export const WebsiteScoreScanner: React.FC<WebsiteScoreScannerProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ScoreBreakdown | null>(null);
   const [glideState, setGlideState] = useState<'idle' | 'gliding-out' | 'gliding-in'>('idle');
+  const sectionRef = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const glow = glowRef.current;
+    const stage = stageRef.current;
+    if (!section || !stage) return;
+
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      if (glow) {
+        gsap.fromTo(
+          glow,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 1.35,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              once: true
+            }
+          }
+        );
+      }
+
+      gsap.fromTo(
+        stage,
+        { opacity: 0, y: 28, scale: 0.96 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 1.15,
+          ease: 'power2.out',
+          force3D: true,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 78%',
+            once: true
+          }
+        }
+      );
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   const calculateBadge = (score: number): 'Optimal' | 'Fair' | 'Needs Attention' => {
     if (score >= 85) return 'Optimal';
@@ -263,19 +322,26 @@ export const WebsiteScoreScanner: React.FC<WebsiteScoreScannerProps> = ({
   };
 
   return (
-    <section className="relative bg-[#05070a] min-h-[560px] md:min-h-[760px] py-16 md:py-28 px-5 sm:px-6 lg:px-24 overflow-hidden border-y border-white/10 text-white flex items-center justify-center">
-      {/* Zero-cost CSS Radial Lighting instead of heavy GPU filter blur-[140px] */}
+    <section
+      ref={sectionRef}
+      className="relative bg-[#05070a] min-h-[560px] md:min-h-[760px] py-16 md:py-28 px-5 sm:px-6 lg:px-24 overflow-hidden border-y border-white/10 text-white flex items-center justify-center"
+    >
+      {/* Zero-cost CSS Radial Lighting emerging smoothly from darkness */}
       <div
+        ref={glowRef}
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.12) 0%, rgba(20, 184, 166, 0.04) 42%, transparent 72%)'
+            'radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.14) 0%, rgba(20, 184, 166, 0.05) 42%, transparent 72%)'
         }}
       />
 
-      {/* Central Content Stage */}
-      <div className="w-full max-w-4xl mx-auto relative z-10 flex items-center justify-center min-h-[420px] md:min-h-[540px]">
+      {/* Central Content Stage fading cleanly out of darkness on scroll */}
+      <div
+        ref={stageRef}
+        className="w-full max-w-4xl mx-auto relative z-10 flex items-center justify-center min-h-[420px] md:min-h-[540px]"
+      >
         
         {/* VIEW 1: BEFORE URL INPUT */}
         {!report && (

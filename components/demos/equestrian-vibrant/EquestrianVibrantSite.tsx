@@ -19,7 +19,7 @@ const { Link, useLocation } = RouterDOM as any;
 const motion = framerMotion as any;
 
 export const VIBRANT_HERO_IMAGE =
-  '/assets/aistudio/Gemini_Generated_Image_sma90vsma90vsma9_300587b3.jpg';
+  '/images/projects/equestrian-vibrant-hero.webp';
 
 // Preload and decode the hero photograph & menu column photographs immediately on module load
 if (typeof window !== 'undefined') {

@@ -21,7 +21,7 @@ export { HERO_SLIDES };
 export const MINIMAL_HERO_VIDEO_SRC =
   '/images/projects/landscaping-minimal-hero-4k.mp4';
 export const MINIMAL_HERO_VIDEO_POSTER =
-  '/images/projects/landscaping-minimal-video-poster.jpg';
+  '/images/projects/landscaping-minimal-video-poster.webp';
 
 const PORTFOLIO_COLLECTIONS = [
   {
